@@ -1,0 +1,78 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ticketing & UPI Payment</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 20px; background: #f4f4f4; }
+        .card { background: white; padding: 20px; border-radius: 10px; display: inline-block; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        input { margin: 10px; padding: 8px; border: 1px solid #ccc; border-radius: 5px; }
+        button { padding: 10px 20px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        #qr-container { margin-top: 20px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Book Your Ticket</h2>
+    <input type="text" id="name" placeholder="Enter Name"><br>
+    <input type="number" id="age" placeholder="Enter Age"><br>
+    <button onclick="calculateTicket()">Calculate & Pay</button>
+
+    <div id="result"></div>
+
+    <div id="qr-container">
+        <h3>Scan to Pay</h3>
+        <img id="qr-code" src="" alt="UPI QR Code">
+        <p>Scan with GPay, PhonePe, or Paytm</p>
+    </div>
+</div>
+
+<script>
+    function calculateTicket() {
+        const name = document.getElementById('name').value;
+        const age = parseInt(document.getElementById('age').value);
+        let price = 0;
+        let category = "";
+
+        if (!name || isNaN(age)) {
+            alert("Please enter valid details");
+            return;
+        }
+
+        // Logic for Pricing
+        if (age < 5) {
+            price = 0;
+            category = "Child (Free)";
+        } else if (age >= 5 && age <= 60) {
+            price = 50;
+            category = "Adult";
+        } else {
+            price = 40;
+            category = "Senior Citizen";
+        }
+
+        document.getElementById('result').innerHTML = <h4>Ticket for ${name}: ${category}</h4><h3>Amount: ₹${price}</h3>;
+
+        if (price > 0) {
+            generateQR(price, name);
+        } else {
+            document.getElementById('qr-container').style.display = 'none';
+        }
+    }
+
+    function generateQR(amount, name) {
+        const upiId = "YOUR_UPI_ID@okicici"; // REPLACE THIS WITH YOUR UPI ID
+        const merchantName = encodeURIComponent(name);
+        const upiLink = upi://pay?pa=${upiId}&pn=${merchantName}&am=${amount}&cu=INR;
+        
+        // Using a free QR generation API
+        const qrUrl = https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiLink)};
+        
+        document.getElementById('qr-code').src = qrUrl;
+        document.getElementById('qr-container').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
